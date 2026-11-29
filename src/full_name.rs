@@ -25,7 +25,7 @@ use ged_io::types::GedcomData;
 //   et, d'après mes tests, le prénom usuel n'apparaît pas dans l'index général
 //   des individus.
 //
-// - utiliser le champ "Nom public" pour le seul prénom usuel. L'affichage dans
+// - ou bien utiliser le champ "Nom public" pour le seul prénom usuel. L'affichage dans
 //   Geneanet correspond alors davantage au résultat recherché et le prénom usuel
 //   est exporté sous GIVN. Cependant, "Nom public" est normalement destiné à une
 //   appellation publique remplaçant l'ensemble "Prénom Nom" (Bourvil, Molière,
@@ -38,7 +38,7 @@ use ged_io::types::GedcomData;
 //    distinction entre prénoms officiels et prénom usuel, et portabilité GEDCOM.
 
 // Décompose le nom complet en isolant un prénom d'usage inclus dans la liste des
-// prénoms offciels de l'état civil.
+// prénoms officiels de l'état civil.
 // Lorsque celui-ci n'y est pas inclus il est alors stocké dans le champ nick.
 #[derive(Default, Clone, PartialEq)]
 pub struct NameParts {

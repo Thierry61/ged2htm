@@ -34,7 +34,7 @@ fn Notes(notes: Vec<String>) -> Element {
 // - place: le lieu de l'événement avec son préfixe
 // - notes: les notes associés à cet événement
 #[component]
-fn DateLieu(
+pub fn DateLieu(
     event: &'static str,
     feminine: &'static str,
     date: DateParts,
@@ -267,11 +267,11 @@ pub fn Individu(xref: String) -> Element {
 
     rsx! {
         div { id: xref,
-            div { class: "mb-2 py-1.5 px-2 border-2 rounded-lg shadow-lg border-blue-200",
+            div { class: "mb-2 py-1.5 px-2 border-2 rounded-lg shadow-lg border-emerald-700",
                 if let Some(gender_icon) = gender_icon {
                     img { class: "inline mr-2 align-baseline", src: gender_icon }
                 }
-                span { class: "font-bold text-lg text-green-700",
+                span { class: "font-bold text-lg text-emerald-700",
                     NomComplet { parts: full_name }
                 }
             }

@@ -74,6 +74,10 @@ static FEMALE_PNG: LazyLock<String> = LazyLock::new(|| {
     let encoded = BASE64_STANDARD.encode(include_bytes!("../assets/female.png"));
     format!("data:image/png;base64,{}", encoded)
 });
+static MARRIAGE_PNG: LazyLock<String> = LazyLock::new(|| {
+    let encoded = BASE64_STANDARD.encode(include_bytes!("../assets/marriage.png"));
+    format!("data:image/png;base64,{}", encoded)
+});
 
 #[derive(Parser, Debug, Clone, PartialEq)]
 #[command(

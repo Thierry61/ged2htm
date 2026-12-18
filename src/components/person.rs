@@ -10,7 +10,6 @@ use crate::notes::concat_notes;
 use crate::place::{interpreter_lieu, PlaceParts};
 use crate::Adoption;
 use crate::ERRORS;
-use crate::{FEMALE_PNG, MALE_PNG};
 
 // Composant pour afficher des notes
 #[component]
@@ -80,10 +79,10 @@ pub fn DateLieu(
     }
 }
 
-// Composant pour afficher le nom complet d'un indivdu en surligant le prénom d'usage
+// Composant pour afficher le nom complet d'un individu en surligant le prénom d'usage
 // Le tuple commence par un booléen indiquant si la recherche du prénom usuel s'est mal passée
 #[component]
-fn NomComplet(parts: NameParts) -> Element {
+pub fn NomComplet(parts: NameParts) -> Element {
     if parts.error {
         // Affiche le nom en rouge si le prénom d'usage n'a pu être isolé
         // A noter que générer une erreur dans ce cas ne marche pas en SSR car l'erreur n'est pas interceptée dans App
@@ -187,11 +186,11 @@ pub fn Individu(xref: String) -> Element {
         Some(Gender {
             value: GenderType::Male,
             ..
-        }) => ("", Some(&*MALE_PNG)),
+        }) => ("", Some("male-icon")),
         Some(Gender {
             value: GenderType::Female,
             ..
-        }) => ("e", Some(&*FEMALE_PNG)),
+        }) => ("e", Some("female-icon")),
         _ => ("", None),
     };
     // Naissance de l'individu
@@ -269,7 +268,9 @@ pub fn Individu(xref: String) -> Element {
         div { id: xref,
             div { class: "mb-2 py-1.5 px-2 border-2 rounded-lg shadow-lg border-emerald-700",
                 if let Some(gender_icon) = gender_icon {
-                    img { class: "inline mr-2 align-baseline", src: gender_icon }
+                    svg { class: "mr-2 inline w-4 h-4 align-baseline",
+                        r#use { href: "#{gender_icon}" }
+                    }
                 }
                 span { class: "font-bold text-lg text-emerald-700",
                     NomComplet { parts: full_name }

@@ -17,7 +17,7 @@ static ANCIENNES_REGIONS_FRANCE: phf::Set<&'static str> = phf_set! {
     "Corse",
     "Franche-Comté",
     "Haute-Normandie",
-    "Île-de-France",
+    "Ile-de-France", // Geneanet ne génénère pas l'accent circonflexe sur le I
     "Languedoc-Roussillon",
     "Limousin",
     "Lorraine",
@@ -115,10 +115,10 @@ static DEPARTEMENT_TO_ANCIENNE_REGION: phf::Map<&'static str, &'static str> = ph
     "Sarthe" => "Pays de la Loire", // 72
     "Savoie" => "Rhône-Alpes", // 73
     "Haute-Savoie" => "Rhône-Alpes", // 74
-    "Paris" => "Île-de-France", // 75
+    "Paris" => "Ile-de-France", // 75
     "Seine-Maritime" => "Haute-Normandie", // 76
-    "Seine-et-Marne" => "Île-de-France", // 77
-    "Yvelines" => "Île-de-France", // 78
+    "Seine-et-Marne" => "Ile-de-France", // 77
+    "Yvelines" => "Ile-de-France", // 78
     "Deux-Sèvres" => "Poitou-Charentes", // 79
     "Somme" => "Picardie", // 80
     "Tarn" => "Midi-Pyrénées", // 81
@@ -131,11 +131,11 @@ static DEPARTEMENT_TO_ANCIENNE_REGION: phf::Map<&'static str, &'static str> = ph
     "Vosges" => "Lorraine", // 88
     "Yonne" => "Bourgogne", // 89
     "Territoire de Belfort" => "Franche-Comté", // 90
-    "Essonne" => "Île-de-France", // 91
-    "Hauts-de-Seine" => "Île-de-France", // 92
-    "Seine-Saint-Denis" => "Île-de-France", // 93
-    "Val-de-Marne" => "Île-de-France", // 94
-    "Val-d'Oise" => "Île-de-France", // 95
+    "Essonne" => "Ile-de-France", // 91
+    "Hauts-de-Seine" => "Ile-de-France", // 92
+    "Seine-Saint-Denis" => "Ile-de-France", // 93
+    "Val-de-Marne" => "Ile-de-France", // 94
+    "Val-d'Oise" => "Ile-de-France", // 95
 
     // Départements d'outre-mer
     "Guadeloupe" => "Guadeloupe", // 971
@@ -480,7 +480,7 @@ static PREFIXE_DEPARTEMENTS_REGIONS: phf::Map<&'static str, (&'static str, &'sta
     "Corse" => ("en", "Corse"),
     "Franche-Comté" => ("en", "Franche-Comté"),
     "Haute-Normandie" => ("en", "Haute-Normandie"),
-    "Île-de-France" => ("en", "Île-de-France"),
+    "Ile-de-France" => ("en", "Ile-de-France"),
     "Languedoc-Roussillon" => ("en", "Languedoc-Roussillon"),
     "Limousin" => ("dans le", "Limousin"),
     "Lorraine" => ("en", "Lorraine"),
@@ -606,6 +606,9 @@ pub fn interpreter_lieu(lieu: &str) -> PlaceParts {
                     {
                         if expected_region != lieu {
                             bad_region = true;
+                        } else {
+                            // On supprime la région si le département est affiché
+                            return false;
                         }
                     }
                 }
@@ -732,17 +735,17 @@ mod tests {
         );
         assert_eq!(
             ok("Valence, Drôme, Rhône-Alpes, France"),
-            ("à", "Valence, Drôme, Rhône-Alpes".to_string())
+            ("à", "Valence, Drôme".to_string())
         );
         assert_eq!(
             ok("Le Havre, Seine-Maritime, Haute-Normandie, France"),
-            ("au", "Havre, Seine-Maritime, Haute-Normandie".to_string())
+            ("au", "Havre, Seine-Maritime".to_string())
         );
         assert_eq!(
             ok("Les Sables-d’Olonne, Vendée, Pays de la Loire"),
             (
                 "aux",
-                "Sables-d’Olonne, Vendée, Pays de la Loire".to_string()
+                "Sables-d’Olonne, Vendée".to_string()
             )
         );
         assert_eq!(
@@ -766,13 +769,13 @@ mod tests {
         // Test de Paris à la fois ville et département
         assert_eq!(
             ok("[7ème arrondissement] - Paris, 75056, Paris, Ile-de-France, France"),
-            ("à", "Paris, 7ème arrondissement, Ile-de-France".to_string())
+            ("à", "Paris, 7ème arrondissement".to_string())
         );
 
         // Test d'un lieu-dit
         assert_eq!(
             ok("[Les Joinas] - Brette, Drôme, Rhône-Alpes, France"),
-            ("aux", "Joinas, Brette, Drôme, Rhône-Alpes".to_string())
+            ("aux", "Joinas, Brette, Drôme".to_string())
         );
     }
 

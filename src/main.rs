@@ -66,18 +66,6 @@ static FAVICON: LazyLock<String> = LazyLock::new(|| {
     let encoded = BASE64_STANDARD.encode(include_bytes!("../assets/smalllogo.png"));
     format!("data:image/x-icon;base64,{}", encoded)
 });
-static MALE_PNG: LazyLock<String> = LazyLock::new(|| {
-    let encoded = BASE64_STANDARD.encode(include_bytes!("../assets/male.png"));
-    format!("data:image/png;base64,{}", encoded)
-});
-static FEMALE_PNG: LazyLock<String> = LazyLock::new(|| {
-    let encoded = BASE64_STANDARD.encode(include_bytes!("../assets/female.png"));
-    format!("data:image/png;base64,{}", encoded)
-});
-static MARRIAGE_PNG: LazyLock<String> = LazyLock::new(|| {
-    let encoded = BASE64_STANDARD.encode(include_bytes!("../assets/marriage.png"));
-    format!("data:image/png;base64,{}", encoded)
-});
 
 #[derive(Parser, Debug, Clone, PartialEq)]
 #[command(
@@ -249,6 +237,38 @@ fn App(args: Args, data: GedcomData) -> Element {
         link { rel: "icon shortcut", r#type: "image/x-icon", href: &*FAVICON }
         style { "{TAILWIND_CSS}" }
         body { class: "bg-stone-50 p-5 text-xs font-sans",
+            svg { class: "hidden",
+                symbol { id: "marriage-icon", view_box: "0 0 35 35",
+                    image {
+                        width: 35,
+                        height: 35,
+                        href: format!(
+                            "data:image/png;base64,{}",
+                            BASE64_STANDARD.encode(include_bytes!("../assets/marriage.png")),
+                        ),
+                    }
+                }
+                symbol { id: "male-icon", view_box: "0 0 13 13",
+                    image {
+                        width: 13,
+                        height: 13,
+                        href: format!(
+                            "data:image/png;base64,{}",
+                            BASE64_STANDARD.encode(include_bytes!("../assets/male.png")),
+                        ),
+                    }
+                }
+                symbol { id: "female-icon", view_box: "0 0 13 13",
+                    image {
+                        width: 13,
+                        height: 13,
+                        href: format!(
+                            "data:image/png;base64,{}",
+                            BASE64_STANDARD.encode(include_bytes!("../assets/female.png")),
+                        ),
+                    }
+                }
+            }
             div {
                 style {
                     "li:has(.error) {{ border-color: var(--color-red-200); }}

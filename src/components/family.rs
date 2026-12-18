@@ -2,16 +2,19 @@ use anyhow::anyhow;
 use dioxus::prelude::*;
 use ged_io::types::event::Event;
 use ged_io::types::individual::gender::GenderType;
+use ged_io::types::individual::Individual;
 use ged_io::types::GedcomData;
+use std::collections::BTreeSet;
 
 use crate::components::person::{DateLieu, Individu, NomComplet};
 use crate::date::{age, traduire_date, Age, DateParts};
 use crate::full_name::{nom_complet, NameParts};
 use crate::notes::concat_notes;
 use crate::place::{interpreter_lieu, PlaceParts};
+use crate::Adoption;
 use crate::ERRORS;
 
-// Structure de données pour chaque personne. TODO: usage à généraliser
+// Structure de données utile pour l'affichage des personnes. TODO: usage à généraliser
 #[derive(Clone, Default, PartialEq)]
 struct Person {
     xref: String,
@@ -23,8 +26,62 @@ struct Person {
     death_place: PlaceParts,
 }
 
+impl Person {
+    fn from_individual(individual: &Individual, data: &GedcomData) -> Option<Self> {
+        if let Some(ref xref) = individual.xref {
+            let mut birth_date = DateParts::default();
+            let mut birth_place = PlaceParts::default();
+            let mut death_date = DateParts::default();
+            let mut death_place = PlaceParts::default();
+            if let Some(details) = individual.birth() {
+                if let Some(date) = details.date.as_ref() {
+                    if let Some(value) = date.value.as_ref() {
+                        if !value.is_empty() {
+                            birth_date = traduire_date(value);
+                        }
+                    }
+                }
+                if let Some(place) = details.place.as_ref() {
+                    if let Some(value) = place.value.as_ref() {
+                        if !value.is_empty() {
+                            birth_place = interpreter_lieu(value);
+                        }
+                    }
+                }
+            }
+            if let Some(details) = individual.death() {
+                if let Some(date) = details.date.as_ref() {
+                    if let Some(value) = date.value.as_ref() {
+                        if !value.is_empty() {
+                            death_date = traduire_date(value);
+                        }
+                    }
+                }
+                if let Some(place) = details.place.as_ref() {
+                    if let Some(value) = place.value.as_ref() {
+                        if !value.is_empty() {
+                            death_place = interpreter_lieu(value);
+                        }
+                    }
+                }
+            }
+            let gender_type = individual.sex.as_ref().map(|gender| gender.value.clone());
+            Some(Person {
+                xref: xref.clone(),
+                gender_type,
+                full_name: nom_complet(xref, data),
+                birth_date,
+                birth_place,
+                death_date,
+                death_place,
+            })
+        } else {
+            None
+        }
+    }
+}
+
 // Affiche une liste d'enfants
-// TODO: enfants adoptés et fratie
 #[component]
 fn Enfants(libelle: &'static str, enfants: Vec<Person>) -> Element {
     rsx! {
@@ -111,7 +168,7 @@ fn EnteteFamille(xref: String, husband_birth: DateParts, wife_birth: DateParts) 
                     }
                 }
             }
-            // TODO: idem pour divorce
+            // TODO: Ajouter un éventuel divorce
         }
     }
     // Ages des époux lors du mariage.
@@ -175,8 +232,10 @@ pub fn Famille(xref: String) -> Element {
     let data = data.read();
     let mut husband_xref = String::new();
     let mut husband_birth = DateParts::default();
+    let mut adopted_by_husband = BTreeSet::new();
     let mut wife_xref = String::new();
     let mut wife_birth = DateParts::default();
+    let mut adopted_by_both = vec![];
     let moved_xref = xref.clone();
     let family = if let Some(family) = data.find_family(&moved_xref) {
         family
@@ -203,6 +262,7 @@ pub fn Famille(xref: String) -> Element {
                     }
                 }
             }
+            adopted_by_husband = Adoption::adopter(xref).into_iter().collect();
         }
     }
     if let Some(xref) = &family.individual2 {
@@ -217,60 +277,28 @@ pub fn Famille(xref: String) -> Element {
                     }
                 }
             }
+            adopted_by_both = Adoption::adopter(xref)
+                .into_iter()
+                .filter(|xref| adopted_by_husband.contains(xref))
+                .collect();
         }
     }
 
     // Recherche des enfants de la famille
     let mut enfants = vec![];
     for individual in data.get_children(family) {
-        if let Some(ref xref) = individual.xref {
-            let mut birth_date = DateParts::default();
-            let mut birth_place = PlaceParts::default();
-            let mut death_date = DateParts::default();
-            let mut death_place = PlaceParts::default();
-            if let Some(details) = individual.birth() {
-                if let Some(date) = details.date.as_ref() {
-                    if let Some(value) = date.value.as_ref() {
-                        if !value.is_empty() {
-                            birth_date = traduire_date(value);
-                        }
-                    }
-                }
-                if let Some(place) = details.place.as_ref() {
-                    if let Some(value) = place.value.as_ref() {
-                        if !value.is_empty() {
-                            birth_place = interpreter_lieu(value);
-                        }
-                    }
-                }
-            }
-            if let Some(details) = individual.death() {
-                if let Some(date) = details.date.as_ref() {
-                    if let Some(value) = date.value.as_ref() {
-                        if !value.is_empty() {
-                            death_date = traduire_date(value);
-                        }
-                    }
-                }
-                if let Some(place) = details.place.as_ref() {
-                    if let Some(value) = place.value.as_ref() {
-                        if !value.is_empty() {
-                            death_place = interpreter_lieu(value);
-                        }
-                    }
-                }
-            }
-            let gender_type = individual.sex.as_ref().map(|gender| gender.value.clone());
-            let enfant = Person {
-                xref: xref.clone(),
-                gender_type,
-                full_name: nom_complet(xref, &data),
-                birth_date,
-                birth_place,
-                death_date,
-                death_place,
-            };
+        if let Some(enfant) = Person::from_individual(individual, &data) {
             enfants.push(enfant);
+        }
+    }
+
+    // Recherche des enfants adoptés par les 2 parents
+    let mut enfants_adoptes = vec![];
+    for xref in adopted_by_both {
+        if let Some(individual) = data.find_individual(&xref) {
+            if let Some(enfant) = Person::from_individual(individual, &data) {
+                enfants_adoptes.push(enfant);
+            }
         }
     }
 
@@ -285,6 +313,7 @@ pub fn Famille(xref: String) -> Element {
             div {
                 EnteteFamille { xref: xref.clone(), husband_birth, wife_birth }
                 Enfants { libelle: "Enfants", enfants }
+                Enfants { libelle: "Enfants adoptés", enfants: enfants_adoptes }
             }
             div {
                 Individu { xref: wife_xref }

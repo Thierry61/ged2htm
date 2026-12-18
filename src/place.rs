@@ -743,10 +743,7 @@ mod tests {
         );
         assert_eq!(
             ok("Les Sables-d’Olonne, Vendée, Pays de la Loire"),
-            (
-                "aux",
-                "Sables-d’Olonne, Vendée".to_string()
-            )
+            ("aux", "Sables-d’Olonne, Vendée".to_string())
         );
         assert_eq!(
             ok("La Rochelle, Charente-Maritime, France"),

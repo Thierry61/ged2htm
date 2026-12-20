@@ -29,7 +29,7 @@ use std::sync::LazyLock;
 
 // Structures de données à précalculer avant de lister les individus ou les familles.
 #[derive(Default)]
-pub struct Adoption {
+pub(crate) struct Adoption {
     // Map mettant en correspondance le xref de l'enfant avec les xrefs des adoptants
     // pour permettre l'indication du ou des adoptants sur l'individu adopté.
     adopted: BTreeMap<String, Vec<String>>,
@@ -40,13 +40,13 @@ pub struct Adoption {
     virtual_families: BTreeSet<String>,
 }
 
-pub static ADOPTIONS: LazyLock<std::sync::RwLock<Adoption>> =
+pub(crate) static ADOPTIONS: LazyLock<std::sync::RwLock<Adoption>> =
     LazyLock::new(|| Adoption::default().into());
 
 impl Adoption {
     // Précalcul des 3 structures de données
     // (scinder en 2 fonctions pour pouvoir utiliser le partial borrow)
-    pub fn init(data: &GedcomData) {
+    pub(crate) fn init(data: &GedcomData) {
         match ADOPTIONS.write() {
             Err(err) => {
                 write_errors!(errors, {
@@ -127,7 +127,7 @@ impl Adoption {
     }
 
     // Test si c'est une famille virtuelle (pour la filtrer de la liste des familles)
-    pub fn is_family_virtual(xref: &str) -> bool {
+    pub(crate) fn is_family_virtual(xref: &str) -> bool {
         return match ADOPTIONS.read() {
             Err(err) => {
                 write_errors!(errors, {
@@ -143,7 +143,7 @@ impl Adoption {
     }
 
     // Retourne les parents adoptifs d'un enfant adopté
-    pub fn adopted(xref: &str) -> Vec<String> {
+    pub(crate) fn adopted(xref: &str) -> Vec<String> {
         return match ADOPTIONS.read() {
             Err(err) => {
                 write_errors!(errors, {
@@ -160,7 +160,7 @@ impl Adoption {
     }
 
     // Retourne les enfants adoptés par un parent
-    pub fn adopter(xref: &str) -> Vec<String> {
+    pub(crate) fn adopter(xref: &str) -> Vec<String> {
         return match ADOPTIONS.read() {
             Err(err) => {
                 write_errors!(errors, {

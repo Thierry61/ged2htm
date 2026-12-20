@@ -6,7 +6,7 @@ use crate::adopt::Adoption;
 
 // Liste d'individus
 #[component]
-pub fn ListeIndividus(xrefs: Vec<String>) -> Element {
+pub(crate) fn ListeIndividus(xrefs: Vec<String>) -> Element {
     rsx! {
         ul {
             // J'aurais voulu utiliser le composant ErrorBoundary pour intercepter les éventuelles erreurs émises
@@ -53,7 +53,7 @@ pub fn ListeIndividus(xrefs: Vec<String>) -> Element {
 
 // Liste de familles
 #[component]
-pub fn ListeFamilles(xrefs: Vec<String>) -> Element {
+pub(crate) fn ListeFamilles(xrefs: Vec<String>) -> Element {
     rsx! {
         ul {
             for xref in xrefs.iter().filter(|xref| !Adoption::is_family_virtual(xref)) {

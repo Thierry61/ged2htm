@@ -500,13 +500,13 @@ static PREFIXE_DEPARTEMENTS_REGIONS: phf::Map<&'static str, (&'static str, &'sta
 
 // Décomposition d'un lieu et de son préfixe
 #[derive(Default, Clone, PartialEq)]
-pub struct PlaceParts {
+pub(crate) struct PlaceParts {
     // Indique si une erreur a été rencontrée et donc si le lieu doit être affiché en rouge
-    pub error: bool,
+    pub(crate) error: bool,
     // Préfixe du lieu (par défaut "à" mais peut être "en", "au", "aux", "à la", "dans le", "dans la", "dans les" ou "dans l'")
-    pub prefix: &'static str,
+    pub(crate) prefix: &'static str,
     // Lieu
-    pub place: String,
+    pub(crate) place: String,
 }
 
 /// Interpretation et transformation d'un lieu:
@@ -519,7 +519,7 @@ pub struct PlaceParts {
 /// - Supression des doublons (comme Paris à la fois ville et département, ou les outre-mer à la fois départements et régions)
 /// - Ajout du préfixe sur le premier élément
 /// - Cas particulier du Petit-Paris (Saint-Nazaire-le-Désert)
-pub fn interpreter_lieu(lieu: &str) -> PlaceParts {
+pub(crate) fn interpreter_lieu(lieu: &str) -> PlaceParts {
     let mut index_pays = 0usize;
     let mut last_index = 0usize;
     let mut bad_region = false;

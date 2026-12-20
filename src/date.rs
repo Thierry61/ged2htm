@@ -128,24 +128,24 @@ fn traduire_date_simple(input: &str, elements: &[&str]) -> Result<(String, Date)
 
 // Date avec un préfixe (comme "le" dans "le 3 janv. 1923" ou bien "de" et "à" dans "de févr. 1924 à mars 1925")
 #[derive(Default, Clone, PartialEq)]
-pub struct ElementaryDateParts {
-    pub prefix: &'static str,
-    pub date: String,
+pub(crate) struct ElementaryDateParts {
+    pub(crate) prefix: &'static str,
+    pub(crate) date: String,
 }
 
 // Une ou deux dates préfixées
 #[derive(Default, Clone, PartialEq)]
-pub struct DateParts {
+pub(crate) struct DateParts {
     // Indique si une erreur a été rencontrée et donc si la date doit être affichée en rouge
-    pub error: bool,
+    pub(crate) error: bool,
     // Date de base
-    pub date1: ElementaryDateParts,
+    pub(crate) date1: ElementaryDateParts,
     // Date parsée
-    pub date: Date,
+    pub(crate) date: Date,
     // Indique si la date est approximative (mot clé ABT, BET, ... ou bien jour et éventuellement mois manquant)
     approx: bool,
     // Date supplémentaire pour les cas BET et FROM
-    pub opt_date2: Option<ElementaryDateParts>,
+    pub(crate) opt_date2: Option<ElementaryDateParts>,
 }
 
 impl std::fmt::Display for DateParts {
@@ -320,7 +320,7 @@ fn traduire_date_avec_err(input: &str) -> Result<DateParts> {
     }
 }
 
-pub fn traduire_date(date: &str) -> DateParts {
+pub(crate) fn traduire_date(date: &str) -> DateParts {
     match traduire_date_avec_err(date) {
         Ok(parts) => parts,
         Err(err) => {
@@ -339,7 +339,7 @@ pub fn traduire_date(date: &str) -> DateParts {
 
 // Calcul l'age d'un individu lors d'un évènement (mariage et décès)
 // L'age retourné est l'age révolu avec un préfixe indiquant s'il est approximatif ou pas.
-pub fn age_avec_err(birth: &Date, event: &Date, approx: bool) -> Result<String> {
+pub(crate) fn age_avec_err(birth: &Date, event: &Date, approx: bool) -> Result<String> {
     let span = birth.until((Unit::Year, *event))?;
     if span.is_negative() {
         // Cas spécial car get_years retourne 0 au lieu de -1
@@ -372,14 +372,14 @@ pub fn age_avec_err(birth: &Date, event: &Date, approx: bool) -> Result<String> 
 // Il est éventuellement approximatif et a un préfixe (à, vers, ..)
 // Un flag d'erreur indique si le calcul a généré une erreur.
 #[derive(Default, Clone, PartialEq)]
-pub struct Age {
+pub(crate) struct Age {
     // Age préfixé et éventuellement approximatif
-    pub age: String,
+    pub(crate) age: String,
     // Flag d'erreur
-    pub error: bool,
+    pub(crate) error: bool,
 }
 
-pub fn age(birth: &DateParts, event: &DateParts) -> Age {
+pub(crate) fn age(birth: &DateParts, event: &DateParts) -> Age {
     if birth.error || event.error {
         // On retourne un age vide si l'une des 2 dates est erronée, sans déclencher d'erreur supplémentaire
         // (car une erreur sur birth ou event à déjà été générée)

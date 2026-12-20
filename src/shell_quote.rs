@@ -76,7 +76,7 @@ fn inner_command_line<I: IntoIterator<Item = OsString>>(args: I) -> String {
 }
 
 // Fonction exposée reconstituant la ligne de commande originale
-pub fn command_line() -> String {
+pub(crate) fn command_line() -> String {
     inner_command_line(std::env::args_os())
 }
 

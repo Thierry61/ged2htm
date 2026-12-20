@@ -113,7 +113,7 @@ fn EnteteFamille(xref: String, husband_birth: DateParts, wife_birth: DateParts) 
     if let Some(age) = wife_age.age.strip_prefix("à ") {
         wife_age.age = age.to_string();
     }
-    let ages = rsx!{
+    let ages = rsx! {
         span { class: "italic text-gray-600",
             // Indication éventuelle de l'age
             if !husband_age.error && !husband_age.age.is_empty() {
@@ -162,7 +162,7 @@ fn EnteteFamille(xref: String, husband_birth: DateParts, wife_birth: DateParts) 
 
 #[component]
 // Composant pour afficher une famille
-pub fn Famille(xref: String) -> Element {
+pub(crate) fn Famille(xref: String) -> Element {
     let data = use_context::<Store<GedcomData>>();
     let data = data.read();
     let mut husband_xref = String::new();

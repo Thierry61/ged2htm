@@ -35,7 +35,7 @@ fn Notes(notes: Vec<String>) -> Element {
 // - ages: l'age des époux dans le cas d'un mariage
 // - notes: les notes associés à cet événement
 #[component]
-pub fn DateLieu(
+pub(crate) fn DateLieu(
     event: &'static str,
     feminine: &'static str,
     date: DateParts,
@@ -89,7 +89,7 @@ pub fn DateLieu(
 // Composant pour afficher le nom complet d'un individu en surligant le prénom d'usage
 // Le tuple commence par un booléen indiquant si la recherche du prénom usuel s'est mal passée
 #[component]
-pub fn NomComplet(parts: NameParts) -> Element {
+pub(crate) fn NomComplet(parts: NameParts) -> Element {
     if parts.error {
         // Affiche le nom en rouge si le prénom d'usage n'a pu être isolé
         // A noter que générer une erreur dans ce cas ne marche pas en SSR car l'erreur n'est pas interceptée dans App
@@ -156,7 +156,7 @@ fn AdoptePar(feminine: &'static str, adopting_parents: Vec<(String, NameParts)>)
 
 #[component]
 // Composant pour afficher un individu
-pub fn Individu(xref: String) -> Element {
+pub(crate) fn Individu(xref: String) -> Element {
     // Occupe une case vide pour le cas d'un conjoint manquant dans la liste des familles.
     if xref.is_empty() {
         return rsx! {

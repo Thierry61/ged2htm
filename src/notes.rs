@@ -1,6 +1,6 @@
 use ged_io::types::note::Note;
 
-pub fn concat_notes(notes: &Vec<Note>) -> Vec<String> {
+pub(crate) fn concat_notes(notes: &Vec<Note>) -> Vec<String> {
     let mut ret = Vec::<String>::new();
     for note in notes {
         // Le type mime émis par Geneanet est toujours text/plain et jamais text/html,

@@ -41,17 +41,17 @@ use ged_io::types::GedcomData;
 // prénoms officiels de l'état civil.
 // Lorsque celui-ci n'y est pas inclus il est alors stocké dans le champ nick.
 #[derive(Default, Clone, PartialEq)]
-pub struct NameParts {
+pub(crate) struct NameParts {
     // Indique si une erreur a été rencontrée et donc si le nom doit être affiché en rouge
-    pub error: bool,
+    pub(crate) error: bool,
     // Partie avant le prénom usuel ou nom complet quand il n'y en a pas
-    pub before_or_full: String,
+    pub(crate) before_or_full: String,
     // Prénom usuel (affiché en souligné) et reste du nom,
     // None quand il n'y a pas de prénom usuel
-    pub preferred_and_rest: Option<(String, String)>,
+    pub(crate) preferred_and_rest: Option<(String, String)>,
     // Prénom usuel quand il ne fait pas partie de la liste des prénoms officiels
     // Il est affiché après le nom en italique-souligné
-    pub nick: Option<String>,
+    pub(crate) nick: Option<String>,
 }
 
 // Récupération du nom et du surnom
@@ -111,7 +111,7 @@ fn separe_prenom_usuel(full_name_and_nick_name: (String, Option<String>)) -> Nam
 
 // Décomposition des noms complets en séparant le prénom usuel
 // (soit faisant partie de la liste des prénoms officiels, soit un surnom à part)
-pub fn nom_complet(xref: &str, data: &GedcomData) -> NameParts {
+pub(crate) fn nom_complet(xref: &str, data: &GedcomData) -> NameParts {
     match names(xref, data) {
         Ok(names) => separe_prenom_usuel(names),
         Err(err) => {

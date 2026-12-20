@@ -1,13 +1,13 @@
 use anyhow::anyhow;
 use dioxus::prelude::*;
 use ged_io::types::individual::family_link::FamilyLinkType;
-use ged_io::types::individual::gender::{Gender, GenderType};
+use ged_io::types::individual::gender::GenderType;
 use ged_io::types::GedcomData;
 
-use crate::date::{age, traduire_date, Age, DateParts};
+use crate::date::{age, Age, DateParts};
 use crate::full_name::{nom_complet, NameParts};
-use crate::notes::concat_notes;
-use crate::place::{interpreter_lieu, PlaceParts};
+use crate::person_data::Person;
+use crate::place::PlaceParts;
 use crate::Adoption;
 use crate::ERRORS;
 
@@ -162,12 +162,6 @@ pub fn Individu(xref: String) -> Element {
     let mut father_xref = String::new();
     let mut mother = NameParts::default();
     let mut mother_xref = String::new();
-    let mut birth = DateParts::default();
-    let mut birth_place = PlaceParts::default();
-    let mut birth_notes = Vec::new();
-    let mut death = DateParts::default();
-    let mut death_place = PlaceParts::default();
-    let mut death_notes = Vec::new();
     let moved_xref = xref.clone();
     let individual = if let Some(individual) = data.find_individual(&moved_xref) {
         individual
@@ -180,55 +174,13 @@ pub fn Individu(xref: String) -> Element {
         });
         return rsx! {};
     };
-    let notes = concat_notes(&individual.notes);
-    let full_name = nom_complet(&xref, &data);
-    let (feminine, gender_icon) = match individual.sex.as_ref() {
-        Some(Gender {
-            value: GenderType::Male,
-            ..
-        }) => ("", Some("male-icon")),
-        Some(Gender {
-            value: GenderType::Female,
-            ..
-        }) => ("e", Some("female-icon")),
+    // Données de la personne (naissance, décès, notes)
+    let person = Person::from_xref_and_individual(&xref, individual, &data, true);
+    let (feminine, gender_icon) = match person.gender_type {
+        Some(GenderType::Male) => ("", Some("male-icon")),
+        Some(GenderType::Female) => ("e", Some("female-icon")),
         _ => ("", None),
     };
-    // Naissance de l'individu
-    if let Some(details) = individual.birth() {
-        if let Some(date) = details.date.as_ref() {
-            if let Some(value) = date.value.as_ref() {
-                if !value.is_empty() {
-                    birth = traduire_date(value);
-                    birth_notes = concat_notes(&details.notes);
-                }
-            }
-        }
-        if let Some(place) = details.place.as_ref() {
-            if let Some(value) = place.value.as_ref() {
-                if !value.is_empty() {
-                    birth_place = interpreter_lieu(value);
-                }
-            }
-        }
-    }
-    // Décès de l'individu
-    if let Some(details) = individual.death() {
-        if let Some(date) = details.date.as_ref() {
-            if let Some(value) = date.value.as_ref() {
-                if !value.is_empty() {
-                    death = traduire_date(value);
-                    death_notes = concat_notes(&details.notes);
-                }
-            }
-        }
-        if let Some(place) = details.place.as_ref() {
-            if let Some(value) = place.value.as_ref() {
-                if !value.is_empty() {
-                    death_place = interpreter_lieu(value);
-                }
-            }
-        }
-    }
     // Parents de l'individu
     let families = individual.families();
     for link in families {
@@ -250,14 +202,14 @@ pub fn Individu(xref: String) -> Element {
             write_errors!(errors, {
                 errors.insert(
                     format!("Family xref {family_xref}"),
-                    anyhow!("Parents de {} non trouvés", full_name.before_or_full),
+                    anyhow!("Parents de {} non trouvés", person.full_name.before_or_full),
                 );
             });
         }
     }
     // Age lors du décès
-    let age = age(&birth, &death);
-
+    let age = age(&person.birth_date, &person.death_date);
+    // Parents adoptifs
     let mut adopting_parents = Vec::new();
     for xref in Adoption::adopted(&xref) {
         let parent = nom_complet(&xref, &data);
@@ -273,25 +225,25 @@ pub fn Individu(xref: String) -> Element {
                     }
                 }
                 span { class: "font-bold text-lg text-emerald-700",
-                    NomComplet { parts: full_name }
+                    NomComplet { parts: person.full_name }
                 }
             }
-            Notes { notes }
+            Notes { notes: person.notes }
             DateLieu {
                 event: "Né",
                 feminine,
-                date: birth,
+                date: person.birth_date,
                 age: Age::default(),
-                place_parts: birth_place,
-                notes: birth_notes,
+                place_parts: person.birth_place,
+                notes: person.birth_notes,
             }
             DateLieu {
                 event: "Décédé",
                 feminine,
-                date: death,
+                date: person.death_date,
                 age,
-                place_parts: death_place,
-                notes: death_notes,
+                place_parts: person.death_place,
+                notes: person.death_notes,
             }
             Parent { parts: father, parent: "Père", xref: father_xref }
             Parent { parts: mother, parent: "Mère", xref: mother_xref }

@@ -39,6 +39,7 @@ macro_rules! write_errors {
 mod date;
 mod full_name;
 mod notes;
+mod person_data;
 mod place;
 
 // Import des composants

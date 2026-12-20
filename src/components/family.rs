@@ -2,84 +2,16 @@ use anyhow::anyhow;
 use dioxus::prelude::*;
 use ged_io::types::event::Event;
 use ged_io::types::individual::gender::GenderType;
-use ged_io::types::individual::Individual;
 use ged_io::types::GedcomData;
 use std::collections::BTreeSet;
 
 use crate::components::person::{DateLieu, Individu, NomComplet};
 use crate::date::{age, traduire_date, Age, DateParts};
-use crate::full_name::{nom_complet, NameParts};
 use crate::notes::concat_notes;
+use crate::person_data::Person;
 use crate::place::{interpreter_lieu, PlaceParts};
 use crate::Adoption;
 use crate::ERRORS;
-
-// Structure de données utile pour l'affichage des personnes. TODO: usage à généraliser
-#[derive(Clone, Default, PartialEq)]
-struct Person {
-    xref: String,
-    gender_type: Option<GenderType>,
-    full_name: NameParts,
-    birth_date: DateParts,
-    birth_place: PlaceParts,
-    death_date: DateParts,
-    death_place: PlaceParts,
-}
-
-impl Person {
-    fn from_individual(individual: &Individual, data: &GedcomData) -> Option<Self> {
-        if let Some(ref xref) = individual.xref {
-            let mut birth_date = DateParts::default();
-            let mut birth_place = PlaceParts::default();
-            let mut death_date = DateParts::default();
-            let mut death_place = PlaceParts::default();
-            if let Some(details) = individual.birth() {
-                if let Some(date) = details.date.as_ref() {
-                    if let Some(value) = date.value.as_ref() {
-                        if !value.is_empty() {
-                            birth_date = traduire_date(value);
-                        }
-                    }
-                }
-                if let Some(place) = details.place.as_ref() {
-                    if let Some(value) = place.value.as_ref() {
-                        if !value.is_empty() {
-                            birth_place = interpreter_lieu(value);
-                        }
-                    }
-                }
-            }
-            if let Some(details) = individual.death() {
-                if let Some(date) = details.date.as_ref() {
-                    if let Some(value) = date.value.as_ref() {
-                        if !value.is_empty() {
-                            death_date = traduire_date(value);
-                        }
-                    }
-                }
-                if let Some(place) = details.place.as_ref() {
-                    if let Some(value) = place.value.as_ref() {
-                        if !value.is_empty() {
-                            death_place = interpreter_lieu(value);
-                        }
-                    }
-                }
-            }
-            let gender_type = individual.sex.as_ref().map(|gender| gender.value.clone());
-            Some(Person {
-                xref: xref.clone(),
-                gender_type,
-                full_name: nom_complet(xref, data),
-                birth_date,
-                birth_place,
-                death_date,
-                death_place,
-            })
-        } else {
-            None
-        }
-    }
-}
 
 // Affiche une liste d'enfants
 #[component]
@@ -184,7 +116,7 @@ fn EnteteFamille(xref: String, husband_birth: DateParts, wife_birth: DateParts) 
 
     rsx! {
         div {
-            div { class: "mt-0.5 mb-2 p-1 font-bold text-white bg-emerald-700 text-center",
+            div { class: "mt-0.5 mb-2 p-1 font-bold text-white bg-emerald-700 rounded-lg text-center",
                 "Union et enfant(s)"
             }
             div {
@@ -287,7 +219,7 @@ pub fn Famille(xref: String) -> Element {
     // Recherche des enfants de la famille
     let mut enfants = vec![];
     for individual in data.get_children(family) {
-        if let Some(enfant) = Person::from_individual(individual, &data) {
+        if let Some(enfant) = Person::from_individual(individual, &data, false) {
             enfants.push(enfant);
         }
     }
@@ -296,7 +228,7 @@ pub fn Famille(xref: String) -> Element {
     let mut enfants_adoptes = vec![];
     for xref in adopted_by_both {
         if let Some(individual) = data.find_individual(&xref) {
-            if let Some(enfant) = Person::from_individual(individual, &data) {
+            if let Some(enfant) = Person::from_individual(individual, &data, false) {
                 enfants_adoptes.push(enfant);
             }
         }

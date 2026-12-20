@@ -27,10 +27,12 @@ fn Notes(notes: Vec<String>) -> Element {
 }
 
 // Composant pour afficher la date et le lieu d'un évènement
-// - event: "Né" ou "Décédé"
+// - event: "Né", "Décédé" ou "Mariés"
 // - feminine: "" ou "e"
 // - date: les éléments de la date avec leurs préfixes (le, en, vers, ...)
+// - age: l'age de l'individus lors de l'évènement
 // - place: le lieu de l'événement avec son préfixe
+// - ages: l'age des époux dans le cas d'un mariage
 // - notes: les notes associés à cet événement
 #[component]
 pub fn DateLieu(
@@ -39,6 +41,7 @@ pub fn DateLieu(
     date: DateParts,
     age: Age,
     place_parts: PlaceParts,
+    ages: Option<Element>,
     notes: Vec<String>,
 ) -> Element {
     let date1 = date.date1;
@@ -72,6 +75,10 @@ pub fn DateLieu(
                     span { class: "italic text-gray-400", "{place_parts.prefix} " }
                     // Lieu (en rouge s'il y a eu une erreur)
                     span { class: if place_parts.error { "error" }, {place_parts.place} }
+                }
+                if let Some(ages) = ages {
+                    {" - "}
+                    {ages}
                 }
             }
         }

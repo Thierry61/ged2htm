@@ -113,6 +113,23 @@ fn EnteteFamille(xref: String, husband_birth: DateParts, wife_birth: DateParts) 
     if let Some(age) = wife_age.age.strip_prefix("à ") {
         wife_age.age = age.to_string();
     }
+    let ages = rsx!{
+        span { class: "italic text-gray-600",
+            // Indication éventuelle de l'age
+            if !husband_age.error && !husband_age.age.is_empty() {
+                "Epoux {&husband_age.age}"
+            }
+            // Séparateur " - " si les ages des deux époux sont affichés
+            if !husband_age.error && !husband_age.age.is_empty() && !wife_age.error
+                && !wife_age.age.is_empty()
+            {
+                " - "
+            }
+            if !wife_age.error && !wife_age.age.is_empty() {
+                "Epouse {&wife_age.age}"
+            }
+        }
+    };
 
     rsx! {
         div {
@@ -134,22 +151,8 @@ fn EnteteFamille(xref: String, husband_birth: DateParts, wife_birth: DateParts) 
                         date: marriage,
                         age: Age::default(),
                         place_parts: marriage_place,
+                        ages,
                         notes: marriage_notes,
-                    }
-                }
-                span { class: "italic text-gray-600",
-                    // Indication éventuelle de l'age
-                    if !husband_age.error && !husband_age.age.is_empty() {
-                        "Epoux {&husband_age.age}"
-                    }
-                    // Séparateur " - " si les ages des deux époux sont affichés
-                    if !husband_age.error && !husband_age.age.is_empty() && !wife_age.error
-                        && !wife_age.age.is_empty()
-                    {
-                        " - "
-                    }
-                    if !wife_age.error && !wife_age.age.is_empty() {
-                        "Epouse {&wife_age.age}"
                     }
                 }
             }

@@ -22,6 +22,7 @@ use std::sync::LazyLock;
 //   - Plusieurs threads peuvent lire (.read()) la BTreeMap en même temps sans se bloquer.
 //   - Un seul thread peut écrire (.write()) à la fois, bloquant temporairement les lecteurs pour éviter les corruptions
 //     de données (data races).
+// TODO: Ajouter et afficher un compte d'occurrences
 static ERRORS: LazyLock<std::sync::RwLock<BTreeMap<String, Error>>> =
     LazyLock::new(|| std::sync::RwLock::new(BTreeMap::new()));
 
@@ -37,6 +38,7 @@ macro_rules! write_errors {
 
 // Exports pour les composants
 mod date;
+mod event;
 mod full_name;
 mod notes;
 mod person_data;

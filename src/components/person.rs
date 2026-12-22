@@ -13,7 +13,7 @@ use crate::ERRORS;
 
 // Composant pour afficher des notes
 #[component]
-fn Notes(notes: Vec<String>) -> Element {
+pub(crate) fn Notes(notes: Vec<String>) -> Element {
     rsx! {
         div {
             for note in notes {

@@ -280,66 +280,64 @@ fn App(args: Args, data: GedcomData) -> Element {
                     /* 00A0 = nbsp and inline block prevents underline expanding to after text */
                     h1::after {{ content: '\\00A0:'; display: inline-block; }}"
                 }
-                div { class: "max-w-420 bg-white p-5 rounded-r-lg shadow-md my-0 mx-auto",
-                    h1 { class: "pb-2.5", "Rapport d'extraction GEDCOM" }
-                    div { class: "border-l-2 border-l-solid border-blue-500 bg-blue-75 rounded-r-lg p-4 mb-5",
-                        p {
-                            strong { "Ligne de commande : " }
-                            {command_line()}
-                        }
-                        br {}
-                        p {
-                            strong { "Fichier GED d'entrée : " }
-                            "{args.input.display()}"
-                        }
-                        p {
-                            strong { "Date et heure de génération du fichier GED : " }
-                            "{ged_date} {ged_time}"
-                        }
-                        p {
-                            strong { "Nombre total d'individus : " }
-                            "{nb_individus}"
-                        }
-                        p {
-                            strong { "Nombre total de familles : " }
-                            "{nb_familles}"
-                        }
-                        br {}
-                        p {
-                            strong { "Fichier HTML de sortie : " }
-                            "{args.output.display()}"
-                        }
-                        p {
-                            strong { "Date et heure de génération du fichier HTML : " }
-                            "{now}"
-                        }
-                        p {
-                            strong { "Nombre {entity} : " }
-                            "{nb}"
-                        }
+                h1 { class: "pb-2.5", "Rapport d'extraction GEDCOM" }
+                div { class: "border-l-2 border-l-solid border-blue-500 bg-blue-75 rounded-r-lg p-4 mb-5",
+                    p {
+                        strong { "Ligne de commande : " }
+                        {command_line()}
                     }
-                    if let Ok(errors) = ERRORS.read() {
-                        if !errors.is_empty() {
-                            h1 { class: "pb-0.5", "Liste des erreurs rencontrées ({errors.len()})" }
-                            div { class: "border-l-2 border-l-solid border-red-500 bg-red-100 rounded-r-lg p-3 my-2",
-                                ul {
-                                    for error in errors.iter() {
-                                        li { class: "error ml-4 my-2 list-disc list-outside",
-                                            " [ "
-                                            span { class: "font-bold underline", "{error.0}" }
-                                            " ] :"
-                                            for cause in error.1.chain() {
-                                                div { "{cause}" }
-                                            }
+                    br {}
+                    p {
+                        strong { "Fichier GED d'entrée : " }
+                        "{args.input.display()}"
+                    }
+                    p {
+                        strong { "Date et heure de génération du fichier GED : " }
+                        "{ged_date} {ged_time}"
+                    }
+                    p {
+                        strong { "Nombre total d'individus : " }
+                        "{nb_individus}"
+                    }
+                    p {
+                        strong { "Nombre total de familles : " }
+                        "{nb_familles}"
+                    }
+                    br {}
+                    p {
+                        strong { "Fichier HTML de sortie : " }
+                        "{args.output.display()}"
+                    }
+                    p {
+                        strong { "Date et heure de génération du fichier HTML : " }
+                        "{now}"
+                    }
+                    p {
+                        strong { "Nombre {entity} : " }
+                        "{nb}"
+                    }
+                }
+                if let Ok(errors) = ERRORS.read() {
+                    if !errors.is_empty() {
+                        h1 { class: "pb-0.5", "Liste des erreurs rencontrées ({errors.len()})" }
+                        div { class: "border-l-2 border-l-solid border-red-500 bg-red-100 rounded-r-lg p-3 my-2",
+                            ul {
+                                for error in errors.iter() {
+                                    li { class: "error ml-4 my-2 list-disc list-outside",
+                                        " [ "
+                                        span { class: "font-bold underline", "{error.0}" }
+                                        " ] :"
+                                        for cause in error.1.chain() {
+                                            div { "{cause}" }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                    h1 { class: "-mb-2.5 mt-4", {title} }
-                    {contents}
                 }
+                h1 { class: "-mb-2.5 mt-4", {title} }
+                {contents}
             }
         }
     }

@@ -274,7 +274,7 @@ pub(crate) fn Famille(xref: String) -> Element {
     rsx! {
         div {
             id: xref.clone(),
-            class: "grid grid-cols-[104pt_16pt_50fr_50fr_50fr] justify-items-stretch break-before-page",
+            class: "grid grid-cols-[104pt_12pt_50fr_50fr_50fr] justify-items-stretch break-before-page",
             div {}
             div {}
             div {

@@ -252,7 +252,6 @@ pub(crate) fn Famille(xref: String) -> Element {
 
     // Ordonnancement des évènements par date
     events.sort_by_key(|ev| ev.date.date);
-    let event_count = events.len();
 
     // Recherche des enfants de la famille
     let mut enfants = vec![];
@@ -275,11 +274,13 @@ pub(crate) fn Famille(xref: String) -> Element {
     rsx! {
         div {
             id: xref.clone(),
-            class: "grid grid-cols-[50fr_13fr_50fr_50fr] gap-y-2 justify-items-stretch break-before-page",
+            class: "grid grid-cols-[104pt_16pt_50fr_50fr_50fr] justify-items-stretch break-before-page",
+            div {}
+            div {}
             div {
                 Individu { xref: husband_xref }
             }
-            div { class: "col-span-2 mx-2",
+            div { class: "mx-2",
                 EnteteFamille { xref: xref.clone(), husband_birth, wife_birth }
                 Enfants { libelle: "Enfants", enfants }
                 Enfants { libelle: "Enfants adoptés", enfants: enfants_adoptes }
@@ -287,51 +288,51 @@ pub(crate) fn Famille(xref: String) -> Element {
             div {
                 Individu { xref: wife_xref }
             }
-            if event_count > 0 {
-                // Les pl-2 -ml-2 compensent le gap-2
-                div { class: "font-bold bg-emerald-100 rounded-l-lg py-2 pl-2",
-                    "Evènements de l'époux"
-                }
-                div { class: "font-bold bg-emerald-100 py-2 pl-1", "Ligne de vie" }
-                div { class: "font-bold bg-emerald-100 py-2 pl-2", "Evénements familiaux" }
-                div { class: "font-bold bg-emerald-100 rounded-r-lg py-2 pl-2",
-                    "Evènements de l'épouse"
-                }
+            if !events.is_empty() {
+                div { class: "font-bold underline my-4 pr-6 text-end", "Ligne de vie" }
+                div {}
+                div { class: "font-bold underline my-4 pl-1", "Evènements de l'époux" }
+                div { class: "font-bold underline my-4 pl-1", "Evénements familiaux" }
+                div { class: "font-bold underline my-4 pl-1", "Evènements de l'épouse" }
             }
-            for (i , ev) in events.iter().enumerate() {
-                div { class: if ev.origin == EvOrigin::Husband { "border-t-2 border-emerald-600 pt-2" },
-                    if ev.origin == EvOrigin::Husband {
-                        EventCmp { ev: ev.clone() }
-                    }
-                }
-                // La marge de 2 négative puis positive a pour but de garder la continuité de la ligne verte
-                // malgré le gap-2, tout en gardant l'alignement vertical du texte de la date.
-                div {
-                    class: "bg-emerald-100 -my-2",
-                    class: if i == event_count - 1 { "rounded-b-lg" },
-                    div { class: "my-2 pl-1 border-t-1 pt-2 border-dotted",
+            for ev in events {
+                div { class: "-my-2 border-r-1 border-dotted text-end",
+                    div {
                         if !ev.date.date1.date.is_empty() {
                             // Préfixe de la date
                             span { class: "italic text-gray-400", "{ev.date.date1.prefix}" }
                             // Date (en rouge s'il y a eu une erreur)
-                            span { class: if ev.date.error { "error" }, " {ev.date.date1.date}" }
+                            span { class: if ev.date.error { "error" }, " {ev.date.date1.date} " }
+                            // Cercle barré horizontalement
+                            span { class: "relative inline-flex items-center justify-center px-1 translate-y-[1px]",
+                                span { class: "w-3 h-3 rounded-full border border-solid translate-x-[8pt]" }
+                                span { class: "absolute inset-x-0 top-1/2 border-t border-dotted" }
+                            }
                             // Deuxième date (avec son propre préfixe) pour une date composée (BET ou FROM)
                             if let Some(ref date2) = ev.date.opt_date2 {
                                 br {}
                                 span { class: "italic text-gray-400", " {date2.prefix}" }
-                                " {date2.date}"
+                                span { class: "pr-6", " {date2.date}" }
                             }
                         }
                     }
                 }
+                div { class: "border-t border-dotted" }
                 div {
-                    class: if ev.origin == EvOrigin::Family { "border-t-2 border-emerald-600 pt-2 pl-1" },
+                    class: if ev.origin == EvOrigin::Husband { "bg-emerald-100 border-t-2 border-emerald-600 p-1 mb-3" },
+                    class: if ev.origin == EvOrigin::Family || ev.origin == EvOrigin::Wife { "border-t-1 border-dotted" },
+                    if ev.origin == EvOrigin::Husband {
+                        EventCmp { ev: ev.clone() }
+                    }
+                }
+                div {
+                    class: if ev.origin == EvOrigin::Family { "bg-emerald-100 border-t-2 border-emerald-600 p-1 mb-3" },
                     class: if ev.origin == EvOrigin::Wife { "border-t-1 border-dotted" },
                     if ev.origin == EvOrigin::Family {
                         EventCmp { ev: ev.clone() }
                     }
                 }
-                div { class: if ev.origin == EvOrigin::Wife { "border-t-2 border-emerald-600 pt-2 pl-1" },
+                div { class: if ev.origin == EvOrigin::Wife { "bg-emerald-100 border-t-2 border-emerald-600 p-1 mb-3" },
                     if ev.origin == EvOrigin::Wife {
                         EventCmp { ev: ev.clone() }
                     }

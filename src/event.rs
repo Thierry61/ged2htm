@@ -133,7 +133,12 @@ impl Ev {
         let mut ev = Ev {
             origin,
             label: Self::get_event_label(detail),
-            notes: concat_notes(&detail.notes),
+            // On ne duplique pas les notes du mariage, des naissances et des décès
+            // déja affichées dans l'entête de la famille.
+            notes: match detail.event {
+                Event::Marriage | Event::Birth | Event::Death => vec![],
+                _ => concat_notes(&detail.notes),
+            },
             ..Default::default()
         };
         if let Some(ref date) = detail.date {
@@ -144,7 +149,7 @@ impl Ev {
             }
         }
         // On filtre les évènements non datés
-        // (impossible à positionner sur la ligne de vie)
+        // (impossibles à positionner sur la ligne de vie)
         if ev.date.date1.date.is_empty() {
             return None;
         }

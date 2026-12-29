@@ -1,7 +1,8 @@
-use anyhow::{Error, Result};
+use anyhow::{anyhow, Error, Result};
 use base64::{prelude::BASE64_STANDARD, Engine};
 use clap::{ArgGroup, Parser, Subcommand};
 use dioxus::prelude::*;
+use ged_io::types::individual::family_link::FamilyLinkType;
 use ged_io::types::GedcomData;
 use ged_io::Gedcom;
 use jiff::{Unit, ZonedDateTime};
@@ -34,6 +35,16 @@ macro_rules! write_errors {
         let mut $errors = ERRORS.write().unwrap();
         $body
     }};
+}
+
+// Indique si une famille unique ou toutes les familles d'un individu doivent être affichées
+#[derive(Clone, PartialEq)]
+enum FamilyOrIndividual {
+    // Famille unique (cas d'un arbre d'ascendance où les 2 membres du couples ancêtres sont connus)
+    Family(String),
+    // Toutes les familles d'un individu (cas d'un arbre de descendance où toutes les unions
+    // des descendants sont développées)
+    Individual(String),
 }
 
 // Exports pour les composants
@@ -181,13 +192,86 @@ fn App(args: Args, data: GedcomData) -> Element {
     // Ceci permet d'afficher la liste des erreurs AVANT le contenu.
     let (title, nb, contents): (String, usize, Element) = match args.command {
         Command::Book(book) => {
-            if book.ascending {
+            // Recherche de l'individu de départ
+            let data = data.read();
+            let mut current_generation_individuals = data
+                .individuals
+                .iter()
+                .filter(|individual| {
+                    if let Some(full_name) = individual.full_name() {
+                        full_name == book.start
+                    } else {
+                        false
+                    }
+                })
+                .collect::<Vec<_>>();
+            let mut wrapped_xrefs = vec![];
+            let error = match current_generation_individuals.len() {
+                0 => Some(format!("Aucun individu ne correspond à {}", book.start)),
+                1 => {
+                    if let Some(ref xref) = current_generation_individuals[0].xref {
+                        wrapped_xrefs.push(FamilyOrIndividual::Individual(xref.clone()));
+                        None
+                    } else {
+                        Some(format!("Xref manquant pour l'individu {}", book.start))
+                    }
+                }
+                // TODO: proposer un critère de choix supplémentaire
+                _ => Some(format!(
+                    "Plusieurs individus correspondent à {}",
+                    book.start
+                )),
+            };
+            if let Some(error) = error {
                 (
-                    format!("Livre d'ascendance de {}", book.start),
+                    "Argument -s invalide".to_string(),
                     0,
                     rsx! {
-                        div { class: "mt-4", "TODO: livre ascendant à développer" }
+                        div { class: "mt-4 error", {error} }
                     },
+                )
+            } else if book.ascending {
+                for _ in 1..=book.generations {
+                    let mut next_generation_individuals = vec![];
+                    for individual in &current_generation_individuals {
+                        let families = individual.families();
+                        for link in families {
+                            let family_xref = &link.xref;
+                            if let Some(family) = data.find_family(family_xref) {
+                                // Famille parentale de l'individu
+                                if link.family_link_type == FamilyLinkType::Child {
+                                    // Recherche du père
+                                    let mut has_parent = false;
+                                    if let Some(xref) = &family.individual1 {
+                                        if let Some(individual) = data.find_individual(xref) {
+                                            next_generation_individuals.push(individual);
+                                            has_parent = true;
+                                        }
+                                    }
+                                    // Recherche de la mère
+                                    if let Some(xref) = &family.individual2 {
+                                        if let Some(individual) = data.find_individual(xref) {
+                                            next_generation_individuals.push(individual);
+                                            has_parent = true;
+                                        }
+                                    }
+                                    if has_parent {
+                                        wrapped_xrefs
+                                            .push(FamilyOrIndividual::Family(link.xref.clone()));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if next_generation_individuals.is_empty() {
+                        break;
+                    }
+                    current_generation_individuals = next_generation_individuals;
+                }
+                (
+                    format!("Livre d'ascendance de {}", book.start),
+                    wrapped_xrefs.len(),
+                    ListeFamilles(ListeFamillesProps { wrapped_xrefs }),
                 )
             } else {
                 (
@@ -217,20 +301,22 @@ fn App(args: Args, data: GedcomData) -> Element {
                     ListeIndividus(ListeIndividusProps { xrefs }),
                 )
             } else {
-                let xrefs = data
+                let wrapped_xrefs = data
                     .read()
                     .families
                     .iter()
                     .map(|family| {
-                        family.xref.clone().with_context(|| {
-                            format!("Xref manquant pour la famille : {:?}", family)
-                        })
+                        if let Some(ref xref) = family.xref {
+                            Ok(FamilyOrIndividual::Family(xref.clone()))
+                        } else {
+                            Err(anyhow!("Xref manquant pour la famille : {:?}", family))
+                        }
                     })
                     .collect::<Result<Vec<_>>>()?;
                 (
                     "Liste de toutes les familles".to_string(),
-                    xrefs.len(),
-                    ListeFamilles(ListeFamillesProps { xrefs }),
+                    wrapped_xrefs.len(),
+                    ListeFamilles(ListeFamillesProps { wrapped_xrefs }),
                 )
             }
         }
@@ -319,7 +405,9 @@ fn App(args: Args, data: GedcomData) -> Element {
                 }
                 if let Ok(errors) = ERRORS.read() {
                     if !errors.is_empty() {
-                        h1 { class: "pb-0.5", "Liste des erreurs rencontrées ({errors.len()})" }
+                        h1 { class: "pb-0.5",
+                            "Liste des erreurs et des évènements non standards ({errors.len()})"
+                        }
                         div { class: "border-l-2 border-l-solid border-red-500 bg-red-100 rounded-r-lg p-3 my-2",
                             ul {
                                 for error in errors.iter() {

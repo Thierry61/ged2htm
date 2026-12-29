@@ -3,6 +3,7 @@ use dioxus::{prelude::*, CapturedError};
 use super::family::{Famille, FamilleProps};
 use super::person::{Individu, IndividuProps};
 use crate::adopt::Adoption;
+use crate::FamilyOrIndividual;
 
 // Liste d'individus
 #[component]
@@ -53,12 +54,20 @@ pub(crate) fn ListeIndividus(xrefs: Vec<String>) -> Element {
 
 // Liste de familles
 #[component]
-pub(crate) fn ListeFamilles(xrefs: Vec<String>) -> Element {
+pub(crate) fn ListeFamilles(wrapped_xrefs: Vec<FamilyOrIndividual>) -> Element {
     rsx! {
         ul {
-            for xref in xrefs.iter().filter(|xref| !Adoption::is_family_virtual(xref)) {
+            for wrapped_xref in wrapped_xrefs
+                .iter()
+                .filter(|wrapped_xref| match wrapped_xref {
+                    FamilyOrIndividual::Family(xref) => !Adoption::is_family_virtual(xref),
+                    FamilyOrIndividual::Individual(_) => true,
+                })
+            {
                 li { class: "mt-5 break-inside-avoid",
-                    match Famille(FamilleProps { xref: xref.clone() }) {
+                    match Famille(FamilleProps {
+                        wrapped_xref: wrapped_xref.clone(),
+                    }) {
                         Ok(node) => rsx! {
                             {node}
                         },

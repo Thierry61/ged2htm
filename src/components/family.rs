@@ -11,8 +11,8 @@ use crate::event::{Ev, EvOrigin};
 use crate::notes::concat_notes;
 use crate::person_data::Person;
 use crate::place::{interpreter_lieu, PlaceParts};
-use crate::Adoption;
 use crate::ERRORS;
+use crate::{Adoption, FamilyOrIndividual};
 
 // Affiche une liste d'enfants
 #[component]
@@ -183,7 +183,12 @@ fn EventCmp(ev: Ev) -> Element {
 
 #[component]
 // Composant pour afficher une famille
-pub(crate) fn Famille(xref: String) -> Element {
+pub(crate) fn Famille(wrapped_xref: FamilyOrIndividual) -> Element {
+    let xref = match wrapped_xref {
+        FamilyOrIndividual::Family(xref) => xref,
+        // TODO: Implémenter ce cas en parcourant toutes les familles de l'individu
+        FamilyOrIndividual::Individual(_) => return rsx! {},
+    };
     let data = use_context::<Store<GedcomData>>();
     let data = data.read();
     let mut husband_xref = String::new();
